@@ -22,24 +22,6 @@ Command used:
 npm init
 ```
 
-This creates a `package.json` file.
-
-### Generated package.json
-
-```json
-{
-  "name": "phase0",
-  "version": "1.0.0",
-  "description": "",
-  "main": "server.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "author": "Manu",
-  "license": "ISC"
-}
-```
-
 ---
 
 ## 2. Install Express.js
@@ -60,7 +42,7 @@ Purpose:
 
 # Server Creation
 
-## server.js / serer.js
+## server.js 
 
 Code used:
 
@@ -100,76 +82,11 @@ http://localhost:3000
 
 Running server :
 
-```md
 ![Running Server](assets/starting_server.png)
-```
 
 Browser output:
 
-```md
 ![Website Output](assets/website.png)
-```
-
----
-
-# Understanding the Code
-
-## Import Express
-
-```js
-const express = require("express");
-```
-
-Imports the Express framework.
-
----
-
-## Create Application Object
-
-```js
-const app = express();
-```
-
-Creates the Express application.
-
----
-
-## Route Handling
-
-```js
-app.get("/", (req, res) => {
-  res.send("This is a website");
-});
-```
-
-### Meaning
-
-- `GET` request
-- `/` means homepage route
-- `req` = request object
-- `res` = response object
-
-When user visits:
-
-```txt
-http://localhost:3000
-```
-
-the server sends:
-
-```txt
-This is a website
-```
-
----
-
-## Start Server
-
-```js
-app.listen(3000)
-```
-
-Starts the web server on port 3000.
 
 ---
 
@@ -262,13 +179,9 @@ Keeps TCP connection open.
 
 Add screenshot here:
 
-```md
 ![Network Tab](assets/open_dev_tools.png)
-```
 
-```md
 ![Message](assets/msg.png)
-```
 
 ---
 
