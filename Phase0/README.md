@@ -9,6 +9,7 @@ The objective of Phase 0 is to understand:
 - Running a local web server
 - Understanding localhost
 - Viewing HTTP requests using Chrome DevTools Network tab
+- Understanding browser caching and status codes
 
 ---
 
@@ -104,85 +105,78 @@ The Network tab helps inspect:
 
 ---
 
-# Observations
+## Chrome DevTools Network Tab
 
-## Request Type
-
-```txt
-GET /
-```
-
-Browser sends GET request to server.
+![Network Tab](assets/dev_tools.png)
 
 ---
 
-## Status Code
+# Browser Caching
 
-```txt
-304 Not Modified
+Initially server sends:
+
+```http
+HTTP/1.1 200 OK
+```
+
+with HTML body.
+
+Browser stores cached copy. For next reload browser asks:
+
+```http
+GET /
+If-None-Match: "abc123"
 ```
 
 Meaning:
 
-- Browser already has cached data
-- Server says resource not modified
-- Improves loading speed
+> Has the webpage changed since last request?
 
----
+If unchanged, server responds:
 
-## Important Request Headers
-
-### Host
-
-```txt
-localhost:3000
+```http
+HTTP/1.1 304 Not Modified
 ```
 
-Target local server.
+No HTML body is sent again.
+
+Browser uses cached version.
 
 ---
 
-### Accept
+# Why Browser Caching Exists
 
-Defines content types browser can receive.
+Caching reduces:
+
+- bandwidth usage
+- latency
+- server load
+- page loading time
+
+Without caching browser would redownload every file on every refresh.
+
+---
+
+# ETag Explanation
+
+ETag stands for Entity Tag. It acts like a fingerprint or hash of a resource.
+Example: ETag: "abc123"
+Used to check whether webpage content has changed.
+
+---
+
+# Cookies
+
+Browser does NOT automatically create cookies unless:
+- server sends `Set-Cookie`
+- JavaScript creates cookies
+- browser extensions create cookies
 
 Example:
 
-```txt
-text/html
+```http
+Set-Cookie: sessionid=abc123
 ```
-
----
-
-### Accept-Encoding
-
-Compression methods supported:
-
-```txt
-gzip, br, zstd
-```
-
----
-
-### Connection
-
-```txt
-keep-alive
-```
-
-Keeps TCP connection open.
-
-
----
-
-## Chrome DevTools Network Tab
-
-Add screenshot here:
-
-![Network Tab](assets/open_dev_tools.png)
-
-![Message](assets/msg.png)
-
 ---
 
 # Key Learnings
@@ -194,6 +188,9 @@ Add screenshot here:
 - Learned HTTP GET requests
 - Learned basic request/response cycle
 - Learned browser network inspection
+- Learned browser caching
+- Learned HTTP status codes
+- Learned ETag validation
 
 ---
 
