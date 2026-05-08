@@ -551,7 +551,7 @@ Session loaded into req.session
         ↓
 Protected routes allow access
 ```
-### Scrrenshots
+### Screenshots
 
 ![Starting the server](./assets/Starting_the_Server.png)
 
@@ -566,6 +566,7 @@ Protected routes allow access
 ![Dashboard](./assets/dashboard.png)
 
 ![Logout Page](./assets/Logout_page.png)
+
 ---
 
 # Technologies Used
