@@ -551,7 +551,21 @@ Session loaded into req.session
         ↓
 Protected routes allow access
 ```
+### Scrrenshots
 
+![Starting the server](./assets/Starting_the_Server.png)
+
+![Login page](./assets/Login_page.png)
+
+![Entering credentials](./assets/Entering_credentials.png)
+
+![Dev Tools Network Tab](./assets/network_tab_in_dev_tools.png)
+
+![Cookie](./assets/cookie_stored.png)
+
+![Dashboard](./assets/dashboard.png)
+
+![Logout Page](./assets/Logout_page.png)
 ---
 
 # Technologies Used
