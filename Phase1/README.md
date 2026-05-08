@@ -563,7 +563,7 @@ Protected routes allow access
 
 ![Cookie](./assets/cookie_stored.png)
 
-![Dashboard](./assets/dashboard.png)
+![Dashboard](./assets/dahsboard.png)
 
 ![Logout Page](./assets/Logout_page.png)
 
