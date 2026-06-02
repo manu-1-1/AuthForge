@@ -1151,7 +1151,7 @@ The token may contain:
 ```json
 {
   "sub": "123",
-  "name": "Manu",
+  "name": "admin",
   "role": "user",
   "iat": 1748858400,
   "exp": 1748859300
@@ -1394,7 +1394,7 @@ Example payload:
 ```json
 {
   "sub": "123",
-  "name": "Manu",
+  "name": "admin",
   "role": "user",
   "exp": 1748859300
 }
