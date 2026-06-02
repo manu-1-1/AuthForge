@@ -915,4 +915,817 @@ It ensures:
 - Server can trust received JWTs
 
 ---
+# JWT Secret Key in Distributed Systems
 
+## Question
+
+**So secret will be common for every request in JWT?**
+
+## Answer
+
+Yes, if you're using **symmetric signing** (e.g., HS256), then the **same secret key** is used for:
+
+1. Signing the JWT when it is created.
+2. Verifying the JWT when it is received.
+
+### Example
+
+```text
+Secret Key = "my_super_secret_key"
+
+Server creates JWT
+    ↓
+JWT = Header + Payload + Signature
+```
+
+Later, for every request:
+
+```text
+Client
+  ↓ JWT
+Server
+  ↓
+Verify signature using same secret key
+```
+
+All servers that need to verify the token must know this secret.
+
+---
+
+## How JWT Signature Verification Works
+
+Suppose the payload is:
+
+```json
+{
+  "user_id": 123,
+  "role": "admin"
+}
+```
+
+The server computes:
+
+```text
+Signature =
+HMACSHA256(
+    Header + Payload,
+    SecretKey
+)
+```
+
+When the JWT comes back:
+
+```text
+JWT Received
+    ↓
+Recompute Signature using SecretKey
+    ↓
+Match?
+```
+
+If yes:
+
+```text
+Token is authentic
+```
+
+If not:
+
+```text
+Token was tampered with
+```
+
+---
+
+## JWT in Distributed Systems
+
+Suppose you have:
+
+```text
+Server A
+Server B
+Server C
+```
+
+All of them must have:
+
+```text
+JWT_SECRET=my_super_secret_key
+```
+
+so any server can verify the JWT independently.
+
+### Flow
+
+```text
+Client
+   ↓ JWT
+Load Balancer
+   ↓
+ ┌─────────┬─────────┬─────────┐
+ │Server A │Server B │Server C │
+ └─────────┴─────────┴─────────┘
+        ↓
+Verify using same secret
+```
+
+Since every server knows the secret key, no central session lookup is required.
+
+---
+
+## Another Approach: Public/Private Keys (RS256)
+
+Large systems often use **RS256** instead of HS256.
+
+Here:
+
+```text
+Private Key
+    ↓
+Signs JWT
+
+Public Key
+    ↓
+Verifies JWT
+```
+
+### Benefits
+
+- Only the authentication server has the private key.
+- All other services only need the public key.
+- If a service is compromised, attackers still cannot create valid tokens.
+
+### Architecture
+
+```text
+Auth Server
+   │ Private Key
+   ▼
+Creates JWT
+
+Service A ─┐
+Service B ─┼─ Public Key
+Service C ─┘
+```
+
+---
+
+## HS256 vs RS256
+
+| Feature | HS256 | RS256 |
+|----------|--------|--------|
+| Signing Key | Shared Secret | Private Key |
+| Verification Key | Same Shared Secret | Public Key |
+| Can Services Create Tokens? | Yes (if they know secret) | No |
+| Better for Large Microservices? | Usually No | Yes |
+| Easier to Set Up? | Yes | No |
+
+---
+
+## Key Takeaway
+
+### HS256
+
+```text
+One Secret Key
+     ↓
+Sign JWT
+Verify JWT
+```
+
+Every server that verifies JWTs must know the same secret.
+
+### RS256
+
+```text
+Private Key
+     ↓
+Sign JWT
+
+Public Key
+     ↓
+Verify JWT
+```
+
+Only the authentication server can create valid JWTs, while all other services can verify them safely.
+
+For small applications, **HS256** is common.
+
+For large distributed systems and microservices, **RS256** is usually preferred.
+
+---
+# Are JWTs Generated for Every Login?
+
+## Question
+
+**So JWT will be for every login?**
+
+## Answer
+
+Yes. Typically, a **new JWT is generated whenever a user logs in successfully**.
+
+---
+
+## Login Flow
+
+```text
+User enters username/password
+            ↓
+Authentication Server verifies credentials
+            ↓
+Creates JWT
+            ↓
+Returns JWT to client
+```
+
+Example:
+
+```text
+Login at 10:00 AM
+      ↓
+JWT #1 issued
+```
+
+The token may contain:
+
+```json
+{
+  "sub": "123",
+  "name": "Manu",
+  "role": "user",
+  "iat": 1748858400,
+  "exp": 1748859300
+}
+```
+
+where:
+
+- `sub` = User ID
+- `iat` = Issued At timestamp
+- `exp` = Expiration timestamp
+
+---
+
+## What Happens If the User Logs In Again?
+
+Suppose the user logs out and logs in again:
+
+```text
+Login at 2:00 PM
+      ↓
+JWT #2 issued
+```
+
+Usually JWT #2 is different from JWT #1 because:
+
+- New issue time (`iat`)
+- New expiration time (`exp`)
+- Possibly a new token identifier (`jti`)
+
+Even for the same user, tokens are generally not identical.
+
+---
+
+## Multiple Devices
+
+A user can have multiple valid JWTs at the same time.
+
+Example:
+
+```text
+Phone Login
+    ↓
+JWT_A
+
+Laptop Login
+    ↓
+JWT_B
+
+Tablet Login
+    ↓
+JWT_C
+```
+
+All three tokens may remain valid simultaneously.
+
+---
+
+## JWTs with Refresh Tokens
+
+A common production setup:
+
+```text
+Login
+   ↓
+Access Token (15 minutes)
+Refresh Token (30 days)
+```
+
+When the access token expires:
+
+```text
+Refresh Token
+      ↓
+Request New Access Token
+      ↓
+New Access Token Issued
+```
+
+The user does not need to enter credentials again.
+
+---
+
+## Does Every Request Get a New JWT?
+
+No.
+
+The JWT is usually created once at login and reused for multiple requests.
+
+```text
+Login
+   ↓
+JWT issued once
+   ↓
+Request 1 → Use same JWT
+Request 2 → Use same JWT
+Request 3 → Use same JWT
+...
+```
+
+The same access token is sent until it expires.
+
+---
+
+## Example Timeline
+
+```text
+10:00 Login
+   ↓
+Access Token A issued
+
+10:05 GET /profile
+   ↓
+Use Token A
+
+10:10 GET /orders
+   ↓
+Use Token A
+
+10:14 GET /settings
+   ↓
+Use Token A
+
+10:15 Token expires
+   ↓
+Refresh Token used
+   ↓
+Access Token B issued
+
+10:16 GET /profile
+   ↓
+Use Token B
+```
+
+---
+
+## Complete Authentication Flow
+
+```text
+User Login
+    ↓
+Generate JWT
+    ↓
+Store JWT on Client
+    ↓
+Send JWT with Every Request
+    ↓
+Server Verifies JWT
+    ↓
+Access Granted
+
+(Token Expires)
+    ↓
+Use Refresh Token
+    ↓
+Generate New JWT
+    ↓
+Continue Using Application
+```
+
+---
+
+## Key Takeaway
+
+- A **new JWT is usually generated at login**.
+- The **same JWT is reused across many requests**.
+- A **new JWT is not generated for every request**.
+- A **new JWT is typically generated when:**
+  - The user logs in again.
+  - The access token expires and is refreshed.
+  - The server intentionally rotates or reissues tokens.
+ 
+---
+
+# Access Token vs Refresh Token
+
+## Why Do We Need Tokens?
+
+When a user logs in, we don't want them to send their username and password with every request.
+
+Instead:
+
+```text
+User Login
+    ↓
+Server verifies credentials
+    ↓
+Server issues tokens
+    ↓
+Client stores tokens
+```
+
+These tokens prove that the user has already authenticated.
+
+---
+
+# Access Token
+
+An **Access Token** is a short-lived token used to access protected APIs and resources.
+
+Think of it as your **temporary entry pass**.
+
+Example:
+
+```text
+Access Token
+      ↓
+Used to call APIs
+```
+
+API Request:
+
+```http
+GET /profile
+Authorization: Bearer ACCESS_TOKEN
+```
+
+Server:
+
+```text
+Verify Token
+     ↓
+Valid?
+     ↓
+Yes → Return Data
+```
+
+---
+
+## Characteristics of Access Tokens
+
+- Short-lived (typically 5–60 minutes)
+- Sent with almost every API request
+- Contains user identity and permissions
+- Can be verified quickly
+- If stolen, damage is limited because it expires soon
+
+Example payload:
+
+```json
+{
+  "sub": "123",
+  "name": "Manu",
+  "role": "user",
+  "exp": 1748859300
+}
+```
+
+---
+
+# Refresh Token
+
+A **Refresh Token** is a long-lived token used to obtain new Access Tokens.
+
+Think of it as a **renewal pass**.
+
+It is NOT used to access APIs directly.
+
+---
+
+## Why Do We Need Refresh Tokens?
+
+Suppose Access Tokens lasted forever.
+
+```text
+Access Token
+Valid for 1 year
+```
+
+If an attacker steals it:
+
+```text
+Attacker gains access for 1 year
+```
+
+Not good.
+
+Instead:
+
+```text
+Access Token
+Valid for 15 minutes
+```
+
+Now if stolen:
+
+```text
+Attacker gains access for only 15 minutes
+```
+
+Much safer.
+
+But then the user would have to log in every 15 minutes.
+
+Refresh Tokens solve this problem.
+
+---
+
+# Login Flow
+
+When the user logs in:
+
+```text
+User Login
+     ↓
+Server verifies credentials
+     ↓
+Issue Access Token
+Issue Refresh Token
+```
+
+Example:
+
+```json
+{
+  "access_token": "abc123",
+  "refresh_token": "xyz789"
+}
+```
+
+---
+
+# Using the Access Token
+
+Client makes API requests:
+
+```http
+GET /profile
+Authorization: Bearer abc123
+```
+
+Server:
+
+```text
+Verify Access Token
+      ↓
+Valid?
+      ↓
+Yes → Return Data
+```
+
+---
+
+# Access Token Expires
+
+Suppose:
+
+```text
+Access Token Lifetime
+      ↓
+15 minutes
+```
+
+After expiration:
+
+```http
+GET /profile
+Authorization: Bearer abc123
+```
+
+Server:
+
+```text
+Token Expired
+     ↓
+401 Unauthorized
+```
+
+---
+
+# Using the Refresh Token
+
+Instead of asking the user to log in again:
+
+```text
+Access Token Expired
+         ↓
+Send Refresh Token
+         ↓
+Get New Access Token
+```
+
+Request:
+
+```http
+POST /refresh
+{
+    "refresh_token": "xyz789"
+}
+```
+
+Server:
+
+```text
+Verify Refresh Token
+        ↓
+Valid?
+        ↓
+Yes
+        ↓
+Generate New Access Token
+```
+
+Response:
+
+```json
+{
+    "access_token": "new_abc456"
+}
+```
+
+User continues normally.
+
+---
+
+# Real-Life Analogy
+
+Imagine a hotel.
+
+## Access Token = Room Key
+
+```text
+Room Key
+    ↓
+Open Room
+```
+
+Characteristics:
+
+- Used frequently
+- Expires after checkout
+- Needed for daily access
+
+---
+
+## Refresh Token = Reception Slip
+
+```text
+Reception Slip
+       ↓
+Get New Room Key
+```
+
+Characteristics:
+
+- Kept safely
+- Rarely used
+- Cannot open the room directly
+- Can be exchanged for a new room key
+
+---
+
+# Complete Flow
+
+```text
+Login
+  ↓
++----------------------+
+| Access Token         |
+| Valid for 15 minutes |
++----------------------+
+
++----------------------+
+| Refresh Token        |
+| Valid for 30 days    |
++----------------------+
+```
+
+User makes requests:
+
+```text
+Request
+   ↓
+Use Access Token
+```
+
+After 15 minutes:
+
+```text
+Access Token Expired
+        ↓
+Use Refresh Token
+        ↓
+Receive New Access Token
+        ↓
+Continue Using App
+```
+
+---
+
+# Why Not Use Only Refresh Tokens?
+
+Refresh Tokens are powerful.
+
+If someone steals one:
+
+```text
+Refresh Token
+      ↓
+Generate Unlimited Access Tokens
+```
+
+Therefore:
+
+- Refresh Tokens are stored more securely.
+- They are not sent with every request.
+- They are used only when a new Access Token is needed.
+
+---
+
+# Typical Lifetimes
+
+| Token Type | Typical Lifetime |
+|------------|------------------|
+| Access Token | 5–60 minutes |
+| Refresh Token | Days, Weeks, or Months |
+
+Example:
+
+```text
+Access Token  → 15 minutes
+Refresh Token → 30 days
+```
+
+---
+
+# Key Takeaway
+
+## Access Token
+
+```text
+Purpose:
+Access APIs
+
+Lifetime:
+Short
+
+Sent:
+With almost every request
+```
+
+## Refresh Token
+
+```text
+Purpose:
+Get new Access Tokens
+
+Lifetime:
+Long
+
+Sent:
+Only when Access Token expires
+```
+
+## Together
+
+```text
+Login
+   ↓
+Access Token + Refresh Token
+   ↓
+Use Access Token for API calls
+   ↓
+Access Token expires
+   ↓
+Use Refresh Token
+   ↓
+Get New Access Token
+   ↓
+Continue Using Application
+```
+
+This combination provides:
+
+- Good security (short-lived access tokens)
+- Good user experience (no frequent logins)
+- Scalability for distributed systems
