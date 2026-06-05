@@ -140,7 +140,7 @@ where `BBB` is the refresh token received during login.
 
 Copy the newly generated access token.
 
-![Refresh Token Request](./assets/refresh_token_request.png)
+![Refresh Token Request](./assets/requesting_for_second_access_token.png)
 
 ---
 
@@ -173,7 +173,7 @@ Bearer NEWAAA
 
 The request succeeds because a fresh access token was issued using the refresh token.
 
-![Protected Route With New Access Token](./assets/requesting_for_second_access_token.png)
+![Protected Route With New Access Token](./assets/access_protected_using_second_access_key.png)
 
 ---
 ## Complete Test Flow
