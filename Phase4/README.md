@@ -794,4 +794,34 @@ Protected Resource
 
 This sequence is the heart of OAuth.
 
+---
+## Refresh Tokens
+
+A Refresh Token allows a client application to obtain a new Access Token after the current one expires, without requiring the user to log in again. This improves user experience while maintaining security by keeping Access Tokens short-lived.
+
+### Example Response
+
+When a user first logs in:
+
+```json
+{
+  "access_token": "TOKEN987",
+  "refresh_token": "REFRESH123",
+  "expires_in": 3600
+}
+```
+
+After the Access Token expires, the client sends the Refresh Token to the Authorization Server and receives a new Access Token:
+
+```json
+{
+  "access_token": "NEW_TOKEN456",
+  "expires_in": 3600
+}
+```
+
+This process happens automatically, allowing users to stay logged in without repeatedly entering their credentials.
+
+---
+
 If you understand this flow, you understand the fundamental idea behind Google Login, GitHub Login, Microsoft Login, and most modern authentication systems.
