@@ -1,4 +1,4 @@
-# AuthForge 🧪🛡️
+# AuthForge
 
 Welcome to **AuthForge**, a progressive, full-stack authentication laboratory designed to teach the fundamentals of web authentication, session management, token-based systems, and OAuth 2.0.
 
@@ -6,7 +6,7 @@ By building and examining each authentication pattern from scratch, you will gai
 
 ---
 
-## 🗺️ Learning Path & Repository Architecture
+##  Learning Path & Repository Architecture
 
 AuthForge is structured in progressive phases. Each directory is a self-contained project demonstrating a specific authentication concept:
 
@@ -21,7 +21,7 @@ AuthForge/
 
 ---
 
-## 🔍 Phase-by-Phase Breakdown
+## Phase-by-Phase Breakdown
 
 | Phase | Title | Key Concepts | Stored State | Core Dependencies |
 | :--- | :--- | :--- | :--- | :--- |
@@ -33,7 +33,7 @@ AuthForge/
 
 ---
 
-### 🟢 Phase 0: Web Basics & HTTP Fundamentals
+### Phase 0: Web Basics & HTTP Fundamentals
 * **Location**: [Phase0/](file:///d:/Projects/AuthForge/Phase0)
 * **Entry Point**: [Phase0/server.js](file:///d:/Projects/AuthForge/Phase0/server.js)
 * **Goal**: Establish a baseline understanding of Node.js, Express, and browser interactions.
@@ -42,7 +42,7 @@ AuthForge/
   * Using Chrome DevTools Network tab to inspect request headers, response headers, and status codes.
   * Browser caching mechanics (`ETag` headers, conditional GETs with `If-None-Match`, and `304 Not Modified` responses).
 
-### 🔵 Phase 1: Session-Based Authentication
+### Phase 1: Session-Based Authentication
 * **Location**: [Phase1/](file:///d:/Projects/AuthForge/Phase1)
 * **Entry Point**: [Phase1/server.js](file:///d:/Projects/AuthForge/Phase1/server.js)
 * **Interface**: [Phase1/login.html](file:///d:/Projects/AuthForge/Phase1/login.html)
@@ -53,7 +53,7 @@ AuthForge/
   * **Middleware**: Setting up form parsers (`express.urlencoded`) and `express-session`.
   * **Session Lifecycle**: Login, access control on `/dashboard`, session destruction on `/logout`, and the limitations of `MemoryStore` in production.
 
-### 🟡 Phase 2: JWT Authentication & Password Hashing
+### Phase 2: JWT Authentication & Password Hashing
 * **Location**: [Phase2/](file:///d:/Projects/AuthForge/Phase2)
 * **Entry Point**: [Phase2/server.js](file:///d:/Projects/AuthForge/Phase2/server.js)
 * **Configuration**: [Phase2/.env](file:///d:/Projects/AuthForge/Phase2/.env)
@@ -64,7 +64,7 @@ AuthForge/
   * **Stateless Flow**: Generating tokens on `/login` and verifying them inside a custom `authenticateToken` middleware for `/profile`.
   * **Environment Configuration**: Storing secrets using `dotenv`.
 
-### 🟠 Phase 3: Access Tokens & Refresh Tokens
+### Phase 3: Access Tokens & Refresh Tokens
 * **Location**: [Phase3/](file:///d:/Projects/AuthForge/Phase3)
 * **Entry Point**: [Phase3/server.js](file:///d:/Projects/AuthForge/Phase3/server.js)
 * **Goal**: Mitigate the hijack window of JWTs using a dual-token strategy.
@@ -74,7 +74,7 @@ AuthForge/
   * **Revocation/Logout**: Removing refresh tokens from memory stores (`DELETE /logout`) to invalidate sessions.
   * **Client-Side Refresh Cycle**: Understanding how frontends intercept `403 Forbidden` responses, issue refresh requests to `/token`, update storage, and retry original requests seamlessly.
 
-### 🔴 Phase 4: OAuth 2.0 From Scratch
+### Phase 4: OAuth 2.0 From Scratch
 * **Location**: [Phase4/](file:///d:/Projects/AuthForge/Phase4)
 * **Goal**: Build a fully mocked, multi-server OAuth 2.0 Authorization Code flow without third-party libraries.
 * **Architecture**: Runs 3 local servers interacting with each other:
@@ -108,7 +108,7 @@ sequenceDiagram
 
 ---
 
-## 🛠️ Installation & Getting Started
+## Installation & Getting Started
 
 Each phase has its own configurations and scripts. To run them:
 
@@ -164,5 +164,5 @@ Then visit `http://localhost:3001` in your browser.
 
 ---
 
-## 📜 License
+## License
 This project is licensed under the MIT License - see the [LICENSE](file:///d:/Projects/AuthForge/LICENSE) file for details.
