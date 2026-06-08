@@ -1,22 +1,46 @@
 const express = require("express");
+const axios = require("axios");
+
 const app = express();
 
-const tokens = {}; // same shared memory idea for demo
-
-app.get("/profile", (req, res) => {
+app.get("/profile", async (req, res) => {
   const auth = req.headers.authorization;
 
-  if (!auth) return res.sendStatus(401);
+  if (!auth) {
+    return res.status(401).send(
+      "Missing token"
+    );
+  }
 
   const token = auth.split(" ")[1];
 
-  const user = tokens[token];
+  try {
+    const response = await axios.get(
+      "http://localhost:3000/validate",
+      {
+        params: {
+          token,
+        },
+      }
+    );
 
-  if (!user) return res.sendStatus(403);
+    const userId =
+      response.data.userId;
 
-  res.json({
-    userId: user.userId,
-    name: "admin"
-  });
+    res.json({
+      userId,
+      name: "Admin",
+      role: "Developer",
+    });
+  } catch {
+    res.status(401).send(
+      "Invalid token"
+    );
+  }
 });
 
+app.listen(3002, () => {
+  console.log(
+    "Resource Server running at http://localhost:3002"
+  );
+});
